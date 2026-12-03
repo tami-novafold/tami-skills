@@ -1,6 +1,14 @@
 # tami-skills
 
+[English](README.en.md)
+
 Claude Code로 일하며 직접 만들어 쓰던 스킬 가운데, 다른 분께도 쓸모가 있겠다 싶은 것을 골라 공개합니다. 한국어로 썼고, Claude Code를 이번에 처음 설치한 분도 따라올 수 있게 설명했습니다.
+
+| 스킬 | 이렇게 말하면 | 만들어 주는 것 |
+|---|---|---|
+| [프로젝트 셋업](#프로젝트-셋업-project-setup) | "프로젝트 셋업해줘" | AI가 세션마다 읽는 지침 파일, git · GitHub |
+| [프로젝트 마무리](#프로젝트-마무리-project-wrapup) | "이번 단계 마무리해줘" | 다음 프로젝트로 넘길 지식 노트 |
+| [제품 설계 문서](#제품-설계-문서-product-design-docs) | "이 아이디어 문서화해줘" | 기획서부터 테스트 계획까지 이어진 설계 문서 7종과 그림 |
 
 ## 왜 만들었나
 
@@ -9,8 +17,9 @@ Claude Code에게 일을 맡기다 보면 같은 수고가 되풀이됩니다.
 - 새 세션을 열 때마다 "이 프로젝트는 뭘 만드는 거고, 어디까지 했고, 뭘 하면 안 되는지"를 다시 설명해야 합니다
 - AI가 지난번 실수를 기억하지 못해 같은 실수를 또 합니다
 - 프로젝트를 끝내고 나면 배운 것이 대화창과 함께 사라집니다
+- 아이디어를 개발로 넘길 때 기획서와 명세가 따로 놀고, 요구사항이 테스트로 이어지지 않습니다
 
-이 스킬들은 그 설명을 파일로 남겨 AI가 세션마다 스스로 읽게 하고, 한 프로젝트에서 배운 점을 다음 프로젝트로 넘겨 줍니다.
+이 스킬들은 그 설명을 파일로 남겨 AI가 세션마다 스스로 읽게 하고, 한 프로젝트에서 배운 점을 다음 프로젝트로 넘겨 줍니다. 새 제품을 시작할 때는 기획부터 테스트까지 번호로 이어진 문서 묶음을 한 번에 만들어 줍니다.
 
 ## 들어 있는 스킬
 
@@ -52,6 +61,38 @@ git 저장소와 `.env`(토큰 · 키를 넣는 파일)도 순서대로 챙깁�
 
 다음 프로젝트를 셋업할 때 Claude가 이 노트를 먼저 읽고, 새 프로젝트에 해당하는 함정을 `CLAUDE.md`에 미리 적어 둡니다. 프로젝트를 거듭할수록 AI가 덜 헤매게 됩니다.
 
+### 제품 설계 문서 (`product-design-docs`)
+
+아이디어를 개발팀이 바로 착수할 수 있는 설계 문서로 바꿀 때 부릅니다. "이 아이디어 문서화해줘", "PRD랑 스펙 같이 써줘"라고 말하면 Claude가 모르는 것만 2~3개씩 묻고, 답이 없는 부분은 가정한 뒤 그 가정을 따로 적어 둡니다. 결과는 한 폴더에 담깁니다.
+
+문서마다 답하는 질문이 하나씩 정해져 있어서, 한 내용은 한 문서에만 쓰고 나머지는 링크로 가리킵니다.
+
+| 문서 | 답하는 질문 |
+|---|---|
+| `plan.md` | 왜 만들고, 무엇으로 성공을 판단하나 |
+| `PRD.md` | 어떻게 동작해야 하나 (요구사항과 확인 기준, 화면 구성, 핵심 흐름) |
+| `spec.md` · `schema.sql` | 어떻게 만드나 (시스템 구성, 데이터 모델, API). `schema.sql`은 PostgreSQL에서 실제로 실행해 확인합니다 |
+| `test-plan.md` | 어떻게 확인하나 (테스트를 먼저 쓰는 진행 순서, 단계마다 QA가 볼 것) |
+| `stack.md` | 무슨 기술을 왜 골랐나 |
+| `decisions.md` | 왜 그렇게 정했나 (검토한 안, 결정한 사람, 다시 검토할 때) |
+| `README.md` · `images/` | 누가 무엇부터 읽을지, 문서에 들어가는 그림 |
+
+흔한 PRD 템플릿과 다른 점은 세 가지입니다.
+
+- 요구사항이 테스트까지 이어집니다. PRD의 확인 기준 번호(R4-2)가 테스트 이름 `it('[R4-2][T03] 맞닿은 일정은 겹치지 않는다')`에 그대로 들어가서, 테스트가 없는 요구사항이 연결표에서 바로 드러납니다.
+- 핵심 규칙 하나를 끝까지 팝니다. 모든 요구사항을 같은 깊이로 쓰면 문서만 길어집니다. 제품 가치가 걸린 규칙 하나를 골라 PRD 확인 기준, 데이터베이스 제약, 테스트 진행 단계까지 가장 자세히 씁니다.
+- 그림을 직접 그립니다. Mermaid 기본 테마 대신 스킬에 든 SVG 도구로 한 가지 색의 깔끔한 그림을 그리고, 같은 내용을 그림 옆에 글로도 적어 AI가 읽을 수 있게 합니다.
+
+아래 그림은 예시 문서 묶음에 들어간 것입니다. 첫 그림은 기획서의 "지금과 달라지는 경험"으로, 같은 상황에서 일정 기록 시점이 "나중"에서 "그 자리"로 바뀌는 것을 보여 줍니다.
+
+![지금과 틈을 쓸 때의 일정 기록 과정 비교](skills/product-design-docs/examples/teum-scheduler/images/experience.svg)
+
+두 번째는 PRD의 핵심 규칙 예시입니다. 일정은 시작 시각을 포함하고 끝 시각은 포함하지 않으므로, 15:00에 끝나는 일정과 15:00에 시작하는 일정은 겹치지 않습니다. 이런 경계를 그림과 확인 기준, 테스트로 같은 뜻이 되게 맞춥니다.
+
+![겹침 판정 경계 사례](skills/product-design-docs/examples/teum-scheduler/images/overlap-rule.svg)
+
+완성된 예시는 [examples/teum-scheduler/](skills/product-design-docs/examples/teum-scheduler/)에 있습니다. 개인 일정 관리 서비스 「틈」의 아이디어를 넣고 이 스킬의 순서대로 쓴 문서 묶음입니다. `schema.sql`은 PostgreSQL 16에서 실행해 맞닿은 일정이 겹치지 않는 것까지 확인했고, 그림 11종의 원본 코드는 `scripts/teum-diagrams.js`입니다.
+
 ## 준비물
 
 | 항목 | 설명 |
@@ -67,13 +108,13 @@ Mac은 터미널, Windows는 PowerShell에서 실행합니다. `-g`는 어느 �
 
 ```bash
 # Mac
-npx skills add tami-novafold/tami-skills --skill project-setup --skill project-wrapup -g -a claude-code -y
+npx skills add tami-novafold/tami-skills --skill project-setup --skill project-wrapup --skill product-design-docs -g -a claude-code -y
 
 # Windows
-npx skills add tami-novafold/tami-skills --skill project-setup --skill project-wrapup -g -a claude-code -y --copy
+npx skills add tami-novafold/tami-skills --skill project-setup --skill project-wrapup --skill product-design-docs -g -a claude-code -y --copy
 ```
 
-하나만 받고 싶으면 `--skill`을 하나만 적습니다. 설치한 뒤 Claude Code를 다시 열면 바로 쓸 수 있습니다.
+하나만 받고 싶으면 `--skill`을 하나만 적습니다(예: `--skill product-design-docs`). 설치한 뒤 Claude Code를 다시 열면 바로 쓸 수 있습니다.
 
 특정 버전으로 고정하려면 레포 이름 뒤에 태그를 붙입니다(예: `tami-novafold/tami-skills@v0.1.0`).
 
@@ -93,6 +134,12 @@ Claude가 무엇을 만들지 묻고, 답에 맞게 파일을 만든 뒤 무엇�
 이번 단계 마무리해줘
 ```
 
+새 제품이나 기능의 설계 문서가 필요할 때는 아이디어를 한두 문장으로 붙여 말합니다.
+
+```text
+이 아이디어 문서화해줘. 회의 중에 생긴 일정을 한 줄로 적으면 겹치는 일정을 바로 알려 주는 개인 일정 앱이야.
+```
+
 ## 자주 묻는 것
 
 **이미 진행 중인 프로젝트에도 쓸 수 있나요?**
@@ -103,6 +150,12 @@ Claude가 무엇을 만들지 묻고, 답에 맞게 파일을 만든 뒤 무엇�
 
 **배포나 데이터베이스 연결도 해 주나요?**
 아니요. 폴더와 GitHub까지 준비하고, Vercel · Supabase 같은 서비스 연결은 다음 단계에서 따로 합니다.
+
+**제품 설계 문서는 어떤 기술 스택을 전제로 하나요?**
+특정 스택을 강요하지 않습니다. 쓰고 있는 스택과 배포 환경을 물어보고 그에 맞춰 씁니다. 다만 `schema.sql`은 PostgreSQL 기준이라, 다른 데이터베이스를 쓰면 처음에 알려 주세요.
+
+**그림을 그리려면 따로 설치할 것이 있나요?**
+그림은 Node.js만 있으면 그려집니다. 그린 그림을 PNG로 찍어 글자 넘침을 확인하는 단계는 [Playwright](https://playwright.dev/)가 있을 때만 돌고, 없으면 그 단계만 건너뜁니다.
 
 ## 라이선스
 
